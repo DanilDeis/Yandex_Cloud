@@ -15,9 +15,8 @@
 
 В дальнейшем встал вопрос, не буду же я, если мне понадобится множество машин, все делать это вручную. Для автоматизации выделения виртуальных машин в облаке можно использовать Terraform, благо у Yandex очень хорошая документация для этого.
 Давайте поэтапно пройдем, что нужно чтоб создать, как у нас в задании, 3 машины(1 я создал уже вручную, поэтому 2):
-
 1. Сначало нужно установить Terraform локально `brew install terraform`
-2. Зайти в Yandex cloud и создать ключ и скачать файл [json.](./terraform/authorized_key.json).
+2. Зайти в Yandex cloud и создать ключ и скачать файл [json.](./terraform/authorized_key.json)
  - Найдите в поиске слева "Identity and Access Management/Сервисные аккаунты"
  - Выберите существующий сервисный аккаунт или создайте новый, нажав кнопку Создать сервисный аккаунт. Укажите имя и описание, затем сохраните.
  - Откройте выбранный сервисный аккаунт.
@@ -45,7 +44,7 @@
 
 2. Установить k3s на всех трех машинах. При установке не использовать стандартный Ingress Controller при помощи флага `--disable=traefik`.
 
-Для этого задания я установил Ansible, созда файлы [host.ini](./ansible_control/host.ini) - ip  всех машин и данные для подлючения к ним,  [k3s.yml](./ansible_control/k3s.yml) - файл где у нас идет установка k3s. Так как до этого я пытался сделать с nginx отключеным и потом уже подключить его как LoadBalancer, я решил что в этот раз я аопробую сначало сделать со стандартным Traefik, а потом уже переключиться на Nginx.
+Для этого задания я установил Ansible, создав файлы [host.ini](./ansible_control/host.ini) - ip  всех машин и данные для подлючения к ним,  [k3s.yml](./ansible_control/k3s.yml) - файл где у нас идет установка k3s. Так как до этого я пытался сделать с nginx отключеным и потом уже подключить его как LoadBalancer, я решил что в этот раз я аопробую сначало сделать со стандартным Traefik, а потом уже переключиться на Nginx.
 
 ![Chapter I](./image/5.jpeg)
 Установленный k3s на всех трех машинах.
@@ -81,8 +80,9 @@ helm install cert-manager-webhook-yandex ./cert-manager-webhook-yandex-1![[Сн�
   --set config.server='https://acme-v02.api.letsencrypt.org/directory'
  --kubeconfig /etc/rancher/k3s/k3s.yaml
 ```
-Он создает certmanager и ClusterIssuer, который настроен на использование Yandex Cloud DNS webhook для автоматического прохождения ACME DNS-01 проверок и получения сертификатов от Let's Encrypt, так же Helm устанавливает вебхук и все необходимые компоненты для интеграции cert-manager с Yandex Cloud DNS.
 
+Он создает certmanager и ClusterIssuer, который настроен на использование Yandex Cloud DNS webhook для автоматического прохождения ACME DNS-01 проверок и получения сертификатов от Let's Encrypt, так же Helm устанавливает вебхук и все необходимые компоненты для интеграции cert-manager с Yandex Cloud DNS.
+`kubectl get certificate astra -n cert-manager-dns-space`
 После этого создаю [cartificate.yml](./certificate/cartificate.yml) в котором прописывются данные, выпускаемого сертификата, нужно обратить внимание на  `namespace`  и `secretName` эти данные еще понадобятся.
 
 ![Chapter I](./image/8.jpeg)
@@ -97,7 +97,7 @@ helm install cert-manager-webhook-yandex ./cert-manager-webhook-yandex-1![[Сн�
 
 6. Создать ресурс Ingress для своего личного домена и настроить его для использования контроллера nginx ingress и полученного сертификата.
 
-Для того чтоб nginx знал так сказать карту как проксировать с помощью созданного сертифика трафик на сервисы, я изначально создал файл [nginx_issuer.yml](./nginx/nginx_issuer.yml), после этого я принял этот манифест командой `kubectl apply -f nginx_issuer.yml`. Данные маршруты применятся к будущим развернутым приложениям.
+Для того чтоб nginx знал так скачать карту как проксировать с помощью созданного сертифика трафик на сервисы, я изначально создал файл [nginx_issuer.yml](./nginx/nginx_issuer.yml), после этого я принял этот манифест командой `kubectl apply -f nginx_issuer.yml`. Данные маршруты применятся к будущим развернутым приложениям.
 
 7. Создать PV (Persistent Volume) для базы данных PostgreSQL в манифесте из десятого проекта.
 
@@ -150,3 +150,37 @@ spec:
 
 ![Chapter I](./image/11.jpeg)
 Пройденные тесты.
+
+10. Установить и запустить Prometheus Operator для сбора метрик в системе. Продемонстрировать в отчете результат выполнения команды `kubectl get pods -n monitoring`.
+
+Для этого я тоже воспользовался документацией YandexCloud (https://yandex.cloud/ru/docs/managed-kubernetes/operations/applications/prometheus-operator). 
+
+- Сначало я создаю namespace `kubectl create namespace monitoring`
+
+- после этого на основе файла authorized_key.json  создаю секрет prometheus-iam-key.
+
+-  использую его в команде для создания стека Prometheus, в неймспейс `monitoring`.
+
+```
+helm pull oci://cr.yandex/yc-marketplace/yandex-cloud/prometheus/kube-prometheus-stack \
+  --version 72.6.2-1 \
+  --untar && \
+helm install \
+  --namespace monitoring \
+  --create-namespace \
+  -f values.yaml \
+  prometheus ./kube-prometheus-stack/ \
+  --kubeconfig /etc/rancher/k3s/k3s.yaml
+```
+
+- Использую команду `kubectl get pods -n monitoring`
+
+![Chapter I](./image/11.jpeg)
+Показ стека monitoring.
+
+P.S Вся работа очень замысловата была изначально, я двигался от задачи к задаче.
+Но после того как я сделал я не стал переписывать написанное, а переписал код чтоб он уместился в 3 манифеста ansible:
+1. `ansible-playbook -i host.ini k3s.yml` - запускает плейбук устанавливает кластер k3s без traefik, устанавливает nginxб как LoadBalancer и объежиняет все в кластер кубера.
+2. `ansible-playbook -i host.ini create_certificate.yml` - это уже проверка и установка сертификата для доменного имени.
+3. `ansible-playbook -i host.ini service.yml` -  запуск всех сервисов, создание Persistent Volume.
+Все эти файлы можно найти в репазитории, а данные команды запускаются из папки ansible_control[ansible_control](./ansible_control/).
