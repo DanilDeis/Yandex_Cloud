@@ -1,0 +1,59 @@
+---
+- name: Install Helm on target hosts
+  hosts: manager
+  become: yes
+  tasks:
+    - name: Download Helm install script
+      get_url:
+        url: https://raw.githubusercontent.com/helm/helm/master/scripts/get-helm-3
+        dest: /tmp/get_helm.sh
+        mode: '0755'
+
+    - name: Run Helm install script
+      command: /tmp/get_helm.sh
+      args:
+        creates: /usr/local/bin/helm
+
+    - name: Verify helm installation
+      command: helm version
+
+- name: Copy authorized_key.json to remote host
+  hosts: manager
+  become: yes
+  tasks:
+    - name: Copy authorized_key.json to remote host's /tmp directory
+      copy:
+        src: /Users/a1234/Documents/school_21/DevOps_11.ID_1220170-1/src/terraform/authorized_key.json
+        dest: /home/danildeis100/authorized_key.json
+        mode: '0600'
+
+- name: Copy authorized_key.json to remote host
+  hosts: manager
+  become: yes
+  tasks:
+    - name: Copy authorized_key.json to remote host's /tmp directory
+      copy:
+        src: /Users/a1234/Documents/school_21/DevOps_11.ID_1220170-1/src/certificate/helm.sh
+        dest: /home/danildeis100/helm.sh
+        mode: '0755'
+        owner: danildeis100
+        group: danildeis100
+
+- name: Copy authorized_key.json to remote host
+  hosts: manager
+  become: yes
+  tasks:
+    - name: Copy authorized_key.json to remote host's /tmp directory
+      copy:
+        src: /Users/a1234/Documents/school_21/DevOps_11.ID_1220170-1/src/certificate/cartificate.yml
+        dest: /home/danildeis100/cartificate.yml
+        mode: '0600'
+
+
+- name: Запуск скрипта helm.sh на удалённом хосте
+  hosts: manager
+  become: yes
+  tasks:
+    - name: Запускаем скрипт secret.sh
+      shell:  /home/danildeis100/helm.sh
+
