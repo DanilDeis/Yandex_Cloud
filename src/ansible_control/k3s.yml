@@ -1,9 +1,57 @@
+# ---
+# - hosts: manager
+#   become: yes
+#   tasks:
+#     - name: Install k3s master with traefik and start service
+#       shell: curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server --disable=traefik" sh -
+#       args:
+#         creates: /etc/rancher/k3s/k3s.yaml
+
+#     - name: Ensure k3s service is started and enabled
+#       systemd:
+#         name: k3s
+#         state: started
+#         enabled: yes
+#     - name: Get k3s node token
+#       shell: cat /var/lib/rancher/k3s/server/node-token
+#       register: node_token
+
+#     - name: Show k3s token
+#       debug:
+#         msg: "K3s node token: {{ node_token.stdout }}"
+
+#     - name: Get IP address of the manager interface used for k3s
+#       setup:
+#         gather_subset:
+#           - network
+#       register: net_facts
+
+#     - name: Show IP address
+#       debug:
+#         msg: "Manager IP address: {{ net_facts.ansible_facts.ansible_default_ipv4.address }}"
+
+# - hosts: workers
+#   become: yes
+#   tasks:
+#     - name: Get k3s node token from master
+#       shell: cat /var/lib/rancher/k3s/server/node-token
+#       register: master_token
+#       delegate_to: manager
+#       run_once: true
+
+#     - name: Install k3s agent on workers
+#       shell: >
+#         curl -sfL https://get.k3s.io | K3S_URL=https://{{ hostvars['manager'].ansible_host }}:6443 K3S_TOKEN={{ master_token.stdout }} sh -
+#       args:
+#         creates: /etc/rancher/k3s/k3s.yaml
+
+
 ---
 - hosts: manager
   become: yes
   tasks:
-    - name: Install k3s master with traefik and start service
-      shell: curl -sfL https://get.k3s.io | sh -
+    - name: Install k3s master with traefik disabled
+      shell: curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server --disable=traefik" sh -
       args:
         creates: /etc/rancher/k3s/k3s.yaml
 
@@ -12,37 +60,47 @@
         name: k3s
         state: started
         enabled: yes
+
     - name: Get k3s node token
       shell: cat /var/lib/rancher/k3s/server/node-token
       register: node_token
 
-    - name: Show k3s token
+    - name: Show k3s node token
       debug:
         msg: "K3s node token: {{ node_token.stdout }}"
 
-    - name: Get IP address of the manager interface used for k3s
+    - name: Get IP address of manager interface
       setup:
         gather_subset:
           - network
       register: net_facts
 
-    - name: Show IP address
+    - name: Show manager IP address
       debug:
-        msg: "Manager IP address: {{ net_facts.ansible_facts.ansible_default_ipv4.address }}"
+        msg: "Manager IP is {{ net_facts.ansible_facts.ansible_default_ipv4.address }}"
+
+    - name: Install Nginx Ingress Controller
+      shell: kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.8.2/deploy/static/provider/cloud/deploy.yaml
+      register: nginx_ingress_install
+
+    - name: Wait for nginx ingress pods to be ready
+      shell: kubectl rollout status deployment/ingress-nginx-controller -n ingress-nginx
+      retries: 10
+      delay: 15
+      register: rollout_status
+      until: rollout_status.rc == 0
 
 - hosts: workers
   become: yes
   tasks:
-    - name: Get k3s node token from master
+    - name: Get K3s node token from master
       shell: cat /var/lib/rancher/k3s/server/node-token
       register: master_token
       delegate_to: manager
       run_once: true
 
-    - name: Install k3s agent on workers
+    - name: Install k3s agent on worker nodes
       shell: >
         curl -sfL https://get.k3s.io | K3S_URL=https://{{ hostvars['manager'].ansible_host }}:6443 K3S_TOKEN={{ master_token.stdout }} sh -
       args:
         creates: /etc/rancher/k3s/k3s.yaml
-
-

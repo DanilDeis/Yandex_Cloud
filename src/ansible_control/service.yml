@@ -43,10 +43,16 @@
         dest: /home/danildeis100  # путь на удалённом хосте
         owner: root                  # опционально, владелец файла
         group: root                  # опционально, группа файла
+        mode: '0644'
+
+
+    - name: Копируем файл 7 конфигурации
+      copy:
+        src:  /Users/a1234/Documents/school_21/DevOps_11.ID_1220170-1/src/nginx/nginx_issuer.yml  # путь на машине, где запускается ansible
+        dest: /home/danildeis100  # путь на удалённом хосте
+        owner: root                  # опционально, владелец файла
+        group: root                  # опционально, группа файла
         mode: '0644'	
-
-
-
 
 
 - name: Запуск скрипта secret.sh на удалённом хосте
