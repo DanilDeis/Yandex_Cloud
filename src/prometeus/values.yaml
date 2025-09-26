@@ -1,0 +1,2 @@
+secretName: prometheus-iam-key
+secretKey: key
