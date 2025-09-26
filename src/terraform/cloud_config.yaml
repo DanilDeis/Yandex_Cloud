@@ -1,0 +1,8 @@
+#cloud-config
+ssh_pwauth: no
+users:
+  - name: yc-user
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC8dMkPRCAjQJN7VnxaK9nw8FB9q+5kIFjmnD3l5AkLMk2FdqZXsR/EvE3FMKOumOYj9jbxrw0rhPT2Mq/Z6W09UtQkIljFgK1AZCZBcdMaL/bqkkgWJ9Iw5ZCFlr4dRyab3OW4pKusLc3H/OANNUHE21/EvRN/f8cdFRN2K3PMWWjejlDha8yDxduB09hqlJ8bnQdBO0nThWy0LbEW4QnOdguJ5jaQJuCx9jf4Ig2XJ3nJzSBNhNPvsu9zGQnQ+9Z+Pb8HOFuMauuACLuw96hoiF3oyZIW5nx9GVyWbSExWQsD7bVMK8rOTdKgOFq4n3TjN9l18Q4TGTbDiDQqJbWTw5YaNcVxoEQzDkhXEvZcpnDM5VjTFf5A8+ovqwth7BXgFSesg4kET0YnzZ1KNYgRrxxyLHd7EbM6D+gON6CC9gnr8W1w570Rrf0zIXw81wAgC63pDnEtoFvTn2bl6qV0piaFL/CzvRThmVLm9Ljjh7qqf+zvN6yh5gwTiQNCnF8= a1234@MacBook-Air-1234.local"
