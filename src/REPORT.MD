@@ -164,7 +164,7 @@ spec:
 
 - после этого на основе файла authorized_key.json  создаю секрет `prometheus-iam-key`.
 
--  использую его в команде для создания стека Prometheus, в неймспейс `monitoring`.
+- использую его в команде для создания стека Prometheus, в неймспейс `monitoring`.
 
 ```
 helm pull oci://cr.yandex/yc-marketplace/yandex-cloud/prometheus/kube-prometheus-stack \
@@ -185,7 +185,7 @@ helm install \
 
 P.S Вся работа очень замысловата была изначально, я двигался от задачи к задаче.
 Но после того как я сделал, я не стал переписывать написанное, а переписал код, чтоб он уместился в 3 манифеста ansible:
-1. `ansible-playbook -i host.ini k3s.yml` - запускает плейбук устанавливает кластер k3s без traefik, устанавливает nginxб как LoadBalancer и объежиняет все в кластер кубера.
+1. `ansible-playbook -i host.ini k3s.yml` - запускает плейбук устанавливает кластер k3s без traefik, устанавливает nginx как LoadBalancer и объединяет все в кластер кубера.
 2. `ansible-playbook -i host.ini create_certificate.yml` - это уже проверка и установка сертификата для доменного имени.
 3. `ansible-playbook -i host.ini service.yml` -  запуск всех сервисов, создание Persistent Volume.
 Все эти файлы можно найти в репазитории, а данные команды запускаются из папки [ansible_control](./ansible_control/).
