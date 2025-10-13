@@ -31,7 +31,7 @@
 
 4. `terraform plan` — способ проверить успешное подключение Terraform к Яндекс.Облаку
 
-![Chapter I](./image/3.png)
+![Chapter I](./image/3.png) 
 Если мы видим этот вывод - значит Terraform присоеденился к облаку.
 
 5. Далее идем на страницу https://registry.terraform.io/providers/yandex-cloud/yandex/latest/docs/resources/storage_bucket и берем [код](./terraform/main.tf).
