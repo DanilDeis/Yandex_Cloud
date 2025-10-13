@@ -1,0 +1,15 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: astra
+  namespace: cert-manager-dns-space
+spec:
+  secretName: astra
+  issuerRef:
+    # ClusterIssuer, созданный вместе с Yandex Cloud DNS ACME webhook.
+    name: yc-clusterissuer
+    kind: ClusterIssuer
+  dnsNames:
+    # Домен должен входить в вашу публичную зону Cloud DNS.
+    # Указывается имя домена (например, test.example.com), а не имя DNS-записи.
+    - astra-kuber.ru

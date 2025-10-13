@@ -1,0 +1,485 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: session-service
+  name: session-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: session-service
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: session-service
+    spec:
+      containers:
+      - image: danildeis/session_64:new
+        name: session-service
+        ports:
+        - containerPort: 8081
+        env:
+        - name: POSTGRES_DB
+          value: "users_db"
+        envFrom:
+        - configMapRef:
+            name: myapp-config
+        - secretRef:
+            name: my-secret
+        - secretRef:
+            name: your-secret
+        resources: {}
+status: {}
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: session-service
+spec:
+  ports:
+  - port: 8081
+    protocol: TCP
+    targetPort: 8081
+  selector:
+    app: session-service
+  type: LoadBalancer
+status:
+  loadBalancer: {}
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: hotel-service
+  name: hotel-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hotel-service
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: hotel-service
+    spec:
+      containers:
+      - image: danildeis/my-arm64-image:1
+        name:  hotel-service
+        ports:
+        - containerPort: 8082
+        env:
+        - name: POSTGRES_DB
+          value: "hotels_db"
+        envFrom:
+        - configMapRef:
+            name: myapp-config
+        - secretRef:
+            name: my-secret
+        - secretRef:
+            name: your-secret
+        resources: {}
+status: {}
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  creationTimestamp: null
+  labels:
+    run: hotel-service
+  name: hotel-service
+spec:
+  ports:
+  - port: 8082
+    protocol: TCP
+    targetPort: 8082
+  selector:
+    app: hotel-service
+  type: LoadBalancer
+status:
+  loadBalancer: {}
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: payment-service
+  name: payment-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-service
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: payment-service
+    spec:
+      containers:
+      - image: danildeis/payment-service:3.0
+        name:  payment-service
+        ports:
+        - containerPort: 8084
+        env:
+        - name: POSTGRES_DB
+          value: "payments_db"
+        envFrom:
+        - configMapRef:
+            name: myapp-config
+        - secretRef:
+            name: my-secret
+        - secretRef:
+            name: your-secret
+        resources: {}
+status: {}
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  creationTimestamp: null
+  labels:
+    run: payment-service
+  name: payment-service
+spec:
+  ports:
+  - port: 8084
+    protocol: TCP
+    targetPort: 8084
+  selector:
+    app: payment-service
+  type: LoadBalancer
+status:
+  loadBalancer: {}
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: loyalty-service
+  name: loyalty-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: loyalty-service
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: loyalty-service
+    spec:
+      containers:
+      - image: danildeis/loyalty-service:4.0
+        name:  loyalty-service
+        ports:
+        - containerPort: 8085
+        env:
+        - name: POSTGRES_DB
+          value: "balances_db"
+        envFrom:
+        - configMapRef:
+            name: myapp-config
+        - secretRef:
+            name: my-secret
+        - secretRef:
+            name: your-secret
+        resources: {}
+status: {}
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  creationTimestamp: null
+  labels:
+    run: loyalty-service
+  name: loyalty-service
+spec:
+  ports:
+  - port: 8085
+    protocol: TCP
+    targetPort: 8085
+  selector:
+    app: loyalty-service
+  type: LoadBalancer
+status:
+  loadBalancer: {}
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: report-service
+  name: report-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: report-service
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: report-service
+    spec:
+      containers:
+      - image: danildeis/report-service:5.0
+        name:  report-service
+        ports:
+        - containerPort: 8086
+        env:
+        - name: POSTGRES_DB
+          value: "statistics_db"
+        envFrom:
+        - configMapRef:
+            name: myapp-config
+        - secretRef:
+            name: my-secret
+        - secretRef:
+            name: your-secret
+        resources: {}
+status: {}
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  creationTimestamp: null
+  labels:
+    run: report-service
+  name: report-service
+spec:
+  ports:
+  - port: 8086
+    protocol: TCP
+    targetPort: 8086
+  selector:
+    app: report-service
+  type: LoadBalancer
+status:
+  loadBalancer: {}
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: booking-service
+  name: booking-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: booking-service
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: booking-service
+    spec:
+      containers:
+      - image: danildeis/book_64:for_metric
+        name: booking-service
+        ports:
+        - containerPort: 8083
+        env:
+        - name: POSTGRES_DB
+          value: "reservations_db"
+        envFrom:
+        - configMapRef:
+            name: myapp-config
+        - secretRef:
+            name: my-secret
+        - secretRef:
+            name: your-secret
+        resources: {}
+status: {}
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  creationTimestamp: null
+  labels:
+    run: booking-service
+  name: booking-service
+spec:
+  ports:
+  - port: 8083
+    protocol: TCP
+    targetPort: 8083
+  selector:
+    app: booking-service
+  type: LoadBalancer
+status:
+  loadBalancer: {}
+
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: rabbitmq
+  name: rabbitmq
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rabbitmq
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: rabbitmq
+    spec:
+      containers:
+      - image: rabbitmq:3-management-alpine
+        name: rabbitmq
+        ports:
+        - containerPort: 5672
+        envFrom:
+        - configMapRef:
+            name: myapp-config
+        - secretRef:
+            name: my-secret
+        - secretRef:
+            name: your-secret
+        resources: {}
+status: {}
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  creationTimestamp: null
+  labels:
+    run: rabbitmq
+  name: rabbitmq
+spec:
+  ports:
+  - port: 5672
+    protocol: TCP
+    targetPort: 5672
+  selector:
+    app: rabbitmq
+  type: LoadBalancer
+status:
+  loadBalancer: {}
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: gateway-service
+  name: gateway-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gateway-service
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: gateway-service
+    spec:
+      containers:
+      - image: danildeis/gateway-service:8.0
+        name: gateway-service
+        ports:
+        - containerPort: 8087
+        envFrom:
+        - configMapRef:
+            name: myapp-config
+        - secretRef:
+            name: my-secret
+        - secretRef:
+            name: your-secret
+        resources: {}
+status: {}
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  creationTimestamp: null
+  labels:
+    run: gateway-service
+  name: gateway-service
+spec:
+  ports:
+  - port: 8087
+    protocol: TCP
+    targetPort: 8087
+  selector:
+    app: gateway-service
+  type: LoadBalancer
+status:
+  loadBalancer: {}
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: nginx
+  name: nginx
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - image: danildeis/nginx_servece_64:1
+        name: nginx
+        ports:
+        - containerPort: 8080
+        envFrom:
+        - configMapRef:
+            name: myapp-config
+        - secretRef:
+            name: my-secret
+        - secretRef:
+            name: your-secret
+        resources: {}
+status: {}
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  creationTimestamp: null
+  labels:
+    run: nginx
+  name: nginx
+spec:
+  ports:
+  - port: 8080
+    protocol: TCP
+    targetPort: 8080
+  selector:
+    app: nginx
+  type: LoadBalancer
+status:
+  loadBalancer: {}
