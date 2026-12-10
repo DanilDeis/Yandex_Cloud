@@ -1,0 +1,19 @@
+# секреты и окружение
+.env
+.env.*
+*.env
+*.pem
+*.key
+id_rsa
+id_ed25519
+private_key
+*private_key*
+secrets/
+secret.sh
+# окружения и кэш
+venv/
+myenv/
+.venv/
+__pycache__/
+*.pyc
+.vagrant/
